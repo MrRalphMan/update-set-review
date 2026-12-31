@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_properties_category">
+    <sys_properties_category action="INSERT_OR_UPDATE">
+        <name>Update set review</name>
+        <sys_class_name>sys_properties_category</sys_class_name>
+        <sys_created_by>pryder</sys_created_by>
+        <sys_created_on>2026-12-31 11:25:29</sys_created_on>
+        <sys_id>c95ef4b093e113d03419f088dd03d66f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Update set review</sys_name>
+        <sys_package display_value="Update set previewer" source="x_209612_update_0">91fa28a493219f903419f088dd03d6e1</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Update set previewer">91fa28a493219f903419f088dd03d6e1</sys_scope>
+        <sys_update_name>sys_properties_category_c95ef4b093e113d03419f088dd03d66f</sys_update_name>
+        <sys_updated_by>pryder</sys_updated_by>
+        <sys_updated_on>2026-12-31 11:25:29</sys_updated_on>
+        <title/>
+    </sys_properties_category>
+    <sys_translated_text action="delete_multiple" query="documentkey=c95ef4b093e113d03419f088dd03d66f"/>
+</record_update>

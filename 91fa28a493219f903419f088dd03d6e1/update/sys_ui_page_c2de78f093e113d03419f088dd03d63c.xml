@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[//Onload functions
+document.getElementById("download_button").style.display = "none";
+
+
+//Get the target if specified
+var propGA = new GlideAjax('x_209612_update_0.update_set_review_helper');
+propGA.addParam('sysparm_name', 'getTargetClient');
+propGA.getXML(processPropRequest);
+
+function processPropRequest(serverResponse) {
+	
+	gel('target_instance').value = serverResponse.responseXML.documentElement.getAttribute("answer");
+}
+
+
+//Button actions
+function cancel() {
+    GlideDialogWindow.get().destroy();
+}
+
+function process() {
+
+    if (!gel('target_instance').value) {
+        alert('You must enter a target instance');
+        return;
+    }
+
+	//Hide output
+	document.getElementById("download_button").style.display = "none";
+	gel('txtdetails').innerHTML = '';
+
+    //Process the request
+    var ritmGA = new GlideAjax('x_209612_update_0.update_set_review_helper');
+    ritmGA.addParam('sysparm_name', 'getProcessReviewClient');
+    ritmGA.addParam('sysparm_target', gel('target_instance').value);
+    ritmGA.getXML(processRequest);
+
+    function processRequest(serverResponse) {
+
+        var answer = JSON.parse(serverResponse.responseXML.documentElement.getAttribute("answer"));
+
+        //Check if this worked of now
+        if (answer.state == 'fail') {
+            alert(answer.message);
+            return;
+        }
+
+        document.getElementById("download_button").style.display = "";
+        gel('details').value = answer.csv;
+
+
+
+        //Process the results
+        var tmpResultsHTML = '<table style="height: 138px; width: 494.422px;"><tbody><tr style="height: 13px;"><td style="width: 203px; height: 13px;">Source to Target Review</td><td style="width: 44px; height: 13px;"> </td><td style="width: 203px; height: 13px;">Target to Source Review</td><td style="width: 44px; height: 13px;"> </td></tr><tr style="height: 13px;"><td style="width: 203px; height: 13px;">Number of update sets reviewed</td><td style="width: 44px; height: 13px;">~1~</td><td style="width: 203px; height: 13px;">Number of update sets reviewed</td><td style="width: 44px; height: 13px;">~a~</td></tr><tr style="height: 13px;"><td style="width: 203px; height: 13px;">Matches</td><td style="width: 44px; height: 13px;">~2~</td><td style="width: 203px; height: 13px;">Matches</td><td style="width: 44px; height: 13px;">~b~</td></tr><tr style="height: 13px;"><td style="width: 203px; height: 13px;">Mismatched</td><td style="width: 44px; height: 13px;">~3~</td><td style="width: 203px; height: 13px;">Mismatched</td><td style="width: 44px; height: 13px;">~c~</td></tr><tr style="height: 13px;"><td style="width: 203px; height: 13px;">Missing</td><td style="width: 44px; height: 13px;">~4~</td><td style="width: 203px; height: 13px;">Missing</td><td style="width: 44px; height: 13px;">~d~</td></tr></tbody></table>';
+
+        //Replace the placeholders
+        tmpResultsHTML = tmpResultsHTML.replace('~1~', answer.sourceCount);
+        tmpResultsHTML = tmpResultsHTML.replace('~2~', answer.sourceMatches);
+        tmpResultsHTML = tmpResultsHTML.replace('~3~', answer.sourceMissMatched);
+        tmpResultsHTML = tmpResultsHTML.replace('~4~', answer.sourceMissing);
+        tmpResultsHTML = tmpResultsHTML.replace('~a~', answer.targetCount);
+		tmpResultsHTML = tmpResultsHTML.replace('~b~', answer.targetMatches);
+		tmpResultsHTML = tmpResultsHTML.replace('~c~', answer.targetMissMatched);
+		tmpResultsHTML = tmpResultsHTML.replace('~d~', answer.targetMissing);
+
+        gel('txtdetails').innerHTML = tmpResultsHTML;
+
+
+
+
+    }
+
+
+}
+
+function downloadCSV() {
+    var csvFile = gel('details').value;
+    var filename = 'Update set review.csv';
+
+    var blob = new Blob([csvFile], {
+        type: 'text/csv;charset=utf-8;'
+    });
+
+    var link = document.createElement("a");
+    // Browsers that support HTML5 download attribute
+    var url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}]]></client_script>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_209612_update_0_review_update_sets.do</endpoint>
+        <html><![CDATA[<g:ui_form>
+	<!-- Set up form fields and labels -->
+	<input type="hidden" id="details" name="details" value=""/>
+
+	<br/>
+
+    <div class="container">
+        <p>Enter the source instance below and submit to review the update sets between this and the target instance</p>
+    </div>
+    <hr />
+    <div class="container">
+        <div id="results">
+			<p id="txtdetails" name="txtdetails" style="font-size: 14px">
+
+			</p>
+        </div>
+        <span class="pull-left">
+            <button class="btn btn-default" id="download_button" onclick="downloadCSV()" style="min-width: 5em;" title="Download CSV of results" type="button">
+                Download to CSV
+            </button>
+        </span>
+
+    </div>
+    <hr />
+    <div class="container">
+
+
+        
+        <div class="input-group mb-3">
+<p> Enter the Instance name (Note this is not the URL)</p>
+            <input type="text" class="form-control" id="target_instance" aria-describedby="basic-addon3" value=""></input>
+        </div>
+		<br/>
+        <span class="pull-left">
+            <button class="btn btn-default" id="cancel_button" onclick="cancel()" style="min-width: 5em;" title="Close this popup with no actions" type="button">
+                Cancel
+            </button>
+            <button class="btn btn-default" id="process_button" onclick="process()" style="min-width: 5em;" title="Start review" type="button">
+                Review
+            </button>
+        </span>
+    </div>
+
+
+
+
+
+
+
+</g:ui_form>]]></html>
+        <name>review_update_sets</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>pryder</sys_created_by>
+        <sys_created_on>2026-12-31 11:28:15</sys_created_on>
+        <sys_id>c2de78f093e113d03419f088dd03d63c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>review_update_sets</sys_name>
+        <sys_package display_value="Update set previewer" source="x_209612_update_0">91fa28a493219f903419f088dd03d6e1</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Update set previewer">91fa28a493219f903419f088dd03d6e1</sys_scope>
+        <sys_update_name>sys_ui_page_c2de78f093e113d03419f088dd03d63c</sys_update_name>
+        <sys_updated_by>pryder</sys_updated_by>
+        <sys_updated_on>2026-12-31 11:28:15</sys_updated_on>
+    </sys_ui_page>
+</record_update>

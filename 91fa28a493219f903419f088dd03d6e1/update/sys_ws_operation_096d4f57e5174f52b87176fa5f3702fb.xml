@@ -7,13 +7,61 @@
         <enforce_acl/>
         <http_method>GET</http_method>
         <name>getSetsData</name>
-        <operation_script><![CDATA[
-              (function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
-                // TODO: implement update set data retrieval
-                response.setStatus(200);
-                response.setBody({ result: [] });
-              })(request, response);
-            ]]></operation_script>
+        <operation_script><![CDATA[(function process( /*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
+
+    var output = {};
+    var setsData = [];
+	
+	var query = gs.getProperty('x_209612_update_0.default_query', 'name!=Default');
+
+    var updateSetsGR = new GlideRecord('sys_update_set');
+	updateSetsGR.addEncodedQuery(query);
+    updateSetsGR.query();
+
+    output.numberSets = updateSetsGR.getRowCount();
+
+    while (updateSetsGR.next()) {
+        var tmpData = {};
+
+        tmpData.name = updateSetsGR.name.toString();
+        tmpData.state = updateSetsGR.getDisplayValue('state').trim();
+		tmpData.application = updateSetsGR.getDisplayName('application');
+		tmpData.sysid = updateSetsGR.sys_id.toString();
+		tmpData.updateMD5 = this.getUpdateMD5(updateSetsGR.getUniqueValue());
+        setsData.push(tmpData);
+
+    }
+
+    output.setsData = setsData;
+	gs.info('output: ' + JSON.stringify(output));
+
+   return output;
+
+})(request, response);
+
+function getUpdateMD5(updateSysID){
+
+var usGR = new GlideRecord('sys_update_set');
+if (usGR.get(updateSysID)) {
+
+    var sux = new GlideRecord('sys_update_xml');
+    sux.addQuery('update_set', usGR.getUniqueValue());
+	sux.query();
+
+	var tmpString = '';
+	while(sux.next()){
+		tmpString += sux.payload.toString();
+	}
+
+
+var digest = new GlideDigest();
+return digest.getMD5Base64(tmpString);
+
+
+}
+
+
+}]]></operation_script>
         <operation_uri>/api/x_209612_update_0/update_set_processing/getSetsData</operation_uri>
         <produces>application/json</produces>
         <produces_customized>false</produces_customized>
@@ -21,21 +69,21 @@
         <request_example/>
         <requires_acl_authorization>false</requires_acl_authorization>
         <requires_authentication>false</requires_authentication>
-        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <requires_snc_internal_role>false</requires_snc_internal_role>
         <short_description/>
         <support_trailing_slash>false</support_trailing_slash>
         <sys_class_name>sys_ws_operation</sys_class_name>
         <sys_created_by>pryder</sys_created_by>
         <sys_created_on>2026-12-31 10:59:11</sys_created_on>
         <sys_id>096d4f57e5174f52b87176fa5f3702fb</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>getSetsData</sys_name>
         <sys_package display_value="Update set previewer" source="x_209612_update_0">91fa28a493219f903419f088dd03d6e1</sys_package>
         <sys_policy/>
         <sys_scope display_value="Update set previewer">91fa28a493219f903419f088dd03d6e1</sys_scope>
         <sys_update_name>sys_ws_operation_096d4f57e5174f52b87176fa5f3702fb</sys_update_name>
         <sys_updated_by>pryder</sys_updated_by>
-        <sys_updated_on>2026-12-31 10:59:11</sys_updated_on>
+        <sys_updated_on>2026-12-31 11:22:36</sys_updated_on>
         <web_service_definition display_value="update_set_processing">fe4ca8d42556419590190f8f1976b9af</web_service_definition>
         <web_service_version/>
     </sys_ws_operation>
