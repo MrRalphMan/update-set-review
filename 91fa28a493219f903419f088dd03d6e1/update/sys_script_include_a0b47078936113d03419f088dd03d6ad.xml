@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_209612_update_0.update_set_review_helper</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>update_set_review_helper</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var update_set_review_helper = Class.create();
+update_set_review_helper.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    getTargetClient: function() {
+        return gs.getProperty('x_209612_update_0.target');
+    },
+
+    getProcessReviewClient: function() {
+
+        //Get the param from the call
+        var target = this.getParameter('sysparm_target');
+        return this.getProcessReview(target);
+
+    },
+
+    getProcessReview: function(target) {
+
+
+        //get the source data
+        var sourceInstance = gs.getProperty('instance_name');
+
+        //Set up variables
+        var csvOutput = 'Source (' + sourceInstance + '), Source state, Target (' + target + '), Target state, Status\n';
+
+
+
+        //Get the target data
+        var targetInstance = target;
+        var targetData = this.callAPI(targetInstance);
+
+        //Check to see if call worked
+        if (targetData.indexOf('Unable to access instance') >= 0) {
+            errJSON = {};
+            errJSON.state = 'fail';
+            errJSON.message = targetData;
+            return JSON.stringify(errJSON);
+        }
+
+		gs.info('NR-PR: Test a');
+
+        targetData = JSON.parse(targetData);
+        var sourceData = JSON.parse(this.callAPI(sourceInstance));
+
+		gs.info('NR-PR: Test b');
+
+        var tmpResultSRC = this.checkArrays(sourceData, targetData);
+		gs.info('NR-PR: Test c.1');
+		var csvOutputSRC = 'Source (' + sourceInstance + ') to Target (' + target + ') data\n';
+        csvOutputSRC += tmpResultSRC.csv;
+
+		gs.info('NR-PR: Test c');
+
+        var tmpResultTRG = this.checkArrays(targetData, sourceData);
+		var csvOutputTRG = 'Target (' + target + ') to Source (' + sourceInstance + ') data\n';
+        csvOutputTRG += tmpResultTRG.csv;
+
+		gs.info('NR-PR: Test d');
+
+        var tmpJSON = {};
+        tmpJSON.state = 'success';
+        tmpJSON.sourceCount = tmpResultSRC.count;
+        tmpJSON.sourceMatches = tmpResultSRC.matched;
+        tmpJSON.sourceMissMatched = tmpResultSRC.missMatched;
+        tmpJSON.sourceMissing = tmpResultSRC.missing;
+        tmpJSON.targetCount = tmpResultTRG.count;
+        tmpJSON.targetMatches = tmpResultTRG.matched;
+        tmpJSON.targetMissMatched = tmpResultTRG.missMatched;
+        tmpJSON.targetMissing = tmpResultTRG.missing;
+
+        tmpJSON.csv = csvOutputSRC + '\n\n' + csvOutputTRG;
+
+        //write target to system property
+        gs.setProperty('x_209612_update_0.target', target);
+
+
+        return JSON.stringify(tmpJSON);
+
+
+
+
+    },
+
+    callAPI: function(instanceName) {
+
+        var request = new sn_ws.RESTMessageV2();
+        request.setEndpoint('https://' + instanceName + '.service-now.com/api/x_209612_update_0/update_set_processing');
+        request.setHttpMethod('GET');
+        request.setRequestHeader("Accept", "application/json");
+
+        var response = request.execute();
+
+        //Check if we got a valid response
+        if (response.getStatusCode() != 200) {
+            return 'Unable to access instance (' + instanceName + '), please check name and that app is installed\n\n' + response.getErrorMessage();
+        } else {
+            return response.getBody();
+        }
+
+    },
+
+    getSetsDetails: function(instanceName) {
+
+
+
+
+
+
+    },
+
+    checkArrays: function(array1, array2) {
+
+        var tmpMatch = 0;
+        var tmpMissMatched = 0;
+        var tmpMissing = 0;
+        var cvsData = '';
+
+		gs.info('NR-PR: Test 1');
+        var array1SetsData = array1.result.setsData;
+        var array2SetsData = array2.result.setsData;
+
+		gs.info('NR-PR: Test 2');
+        //Loop through the source data
+        var arr1Length = array1SetsData.length;
+        var arr2Length = array2SetsData.length;
+
+		gs.info('NR-PR: Test 3');
+        for (var arr1Index = 0; arr1Index < arr1Length; arr1Index++) {
+            var found = false;
+            for (var arr2Index = 0; arr2Index < arr2Length; arr2Index++) {
+                if (array1SetsData[arr1Index].name == array2SetsData[arr2Index].name && array1SetsData[arr1Index].application == array2SetsData[arr2Index].application && array1SetsData[arr1Index].updateMD5 == array2SetsData[arr2Index].updateMD5) {
+
+                    if (array1SetsData[arr1Index].state == array2SetsData[arr2Index].state) {
+                        cvsData += array1SetsData[arr1Index].name + ', ' + array1SetsData[arr1Index].state + ',' + array1SetsData[arr1Index].application + ','+ array2SetsData[arr2Index].name + ',' + array2SetsData[arr2Index].state + ',State matched\n';
+                        found = true;
+                        tmpMatch++;
+						continue;
+					
+                    } else {
+                        cvsData += array1SetsData[arr1Index].name + ', ' + array1SetsData[arr1Index].state + ',' + array1SetsData[arr1Index].application + ','+ array2SetsData[arr2Index].name + ',' + array2SetsData[arr2Index].state + ',State mismatched\n';
+                        found = true;
+                        tmpMissMatched++;
+						continue;
+                    }
+
+                }
+
+
+            }
+            if (!found) {
+
+                cvsData += array1SetsData[arr1Index].name + ',' + array1SetsData[arr1Index].state + ',N/A,N/A,Missing on target\n';
+                tmpMissing++;
+            }
+
+        }
+
+
+        //return the data
+        tmpJSON = {};
+        tmpJSON.count = arr1Length;
+        tmpJSON.matched = tmpMatch;
+        tmpJSON.missMatched = tmpMissMatched;
+        tmpJSON.missing = tmpMissing;
+        tmpJSON.csv = cvsData;
+        return tmpJSON;
+
+
+    },
+
+
+
+
+    type: 'update_set_review_helper'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>pryder</sys_created_by>
+        <sys_created_on>2026-12-31 10:44:19</sys_created_on>
+        <sys_id>a0b47078936113d03419f088dd03d6ad</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>update_set_review_helper</sys_name>
+        <sys_package display_value="Update set previewer" source="x_209612_update_0">91fa28a493219f903419f088dd03d6e1</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="Update set previewer">91fa28a493219f903419f088dd03d6e1</sys_scope>
+        <sys_update_name>sys_script_include_a0b47078936113d03419f088dd03d6ad</sys_update_name>
+        <sys_updated_by>pryder</sys_updated_by>
+        <sys_updated_on>2026-12-31 10:44:19</sys_updated_on>
+    </sys_script_include>
+</record_update>

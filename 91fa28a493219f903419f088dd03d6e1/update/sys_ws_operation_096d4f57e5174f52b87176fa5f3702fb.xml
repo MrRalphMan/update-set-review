@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl/>
+        <http_method>GET</http_method>
+        <name>getSetsData</name>
+        <operation_script><![CDATA[
+              (function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
+                // TODO: implement update set data retrieval
+                response.setStatus(200);
+                response.setBody({ result: [] });
+              })(request, response);
+            ]]></operation_script>
+        <operation_uri>/api/x_209612_update_0/update_set_processing/getSetsData</operation_uri>
+        <produces>application/json</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/getSetsData</relative_path>
+        <request_example/>
+        <requires_acl_authorization>false</requires_acl_authorization>
+        <requires_authentication>false</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description/>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>pryder</sys_created_by>
+        <sys_created_on>2026-12-31 10:59:11</sys_created_on>
+        <sys_id>096d4f57e5174f52b87176fa5f3702fb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>getSetsData</sys_name>
+        <sys_package display_value="Update set previewer" source="x_209612_update_0">91fa28a493219f903419f088dd03d6e1</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Update set previewer">91fa28a493219f903419f088dd03d6e1</sys_scope>
+        <sys_update_name>sys_ws_operation_096d4f57e5174f52b87176fa5f3702fb</sys_update_name>
+        <sys_updated_by>pryder</sys_updated_by>
+        <sys_updated_on>2026-12-31 10:59:11</sys_updated_on>
+        <web_service_definition display_value="update_set_processing">fe4ca8d42556419590190f8f1976b9af</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>
